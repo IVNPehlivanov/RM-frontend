@@ -1,73 +1,63 @@
-# React + TypeScript + Vite
+# < Keep Dishes Going (takeaway) >
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Challenges & Accomplishments
 
-Currently, two official plugins are available:
+Describe:
+- The most challenging for me was the communication with the delivery service
+  I spent over 2 days on it just because there was an issue with the delivery service's working time (it was UTC) and I was UTC+3 so orders were trying to be picked up in the future - hard to explain.
+- I am most proud of the overall structure I managed to create, although some features are not implemented I believe the MVP of the project is done and some extras.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## ✅ Finished Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+List all features that were successfully implemented and tested.
 
-## Expanding the ESLint configuration
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Example:
+- [x] As an owner, I want to sign up/sign in to access my restaurant management area.
+- [x] As an owner, I want to create my restaurant by submitting name, full address, contact email, picture(s) url, default preparation time, type of cuisine, and opening hours.
+- [x] As an owner, I want to edit a dish as a draft without affecting the live menu.
+- [x] As an owner, I want to publish a dish so it becomes available to customers.
+- [x] As an owner, I want to unpublish a dish so it is no longer available to customers.
+- [x] As an owner, I want to apply all pending dish changes in one action.
+- [x] As an owner, I want to mark a dish out of stock or back in stock immediately.
+- [x] As an owner, I want to accept or reject new orders and provide a reason on rejection.
+- [x] As an owner, I want to mark an accepted order ready for pickup.
+- [x] As a customer, I want the landing page to let me continue as a customer.
+- [x] As a customer, I want to explore restaurants in a list or on a map.
+- [x] As a customer, I want to view a restaurant’s details and dishes.
+- [x] As a customer, I want to filter restaurants by type of cuisine, price range, distance, and guesstimated delivery time.
+- [x] As a customer, I want to filter dishes by type (e.g., starter or dessert) and by food tags (lactose, gluten, vegan, …).
+- [x] As a customer, I want sensible sorting options (e.g., price) when viewing dishes.
+- [x] As a customer, I want to build a basket from a single restaurant’s published dishes.
+- [x] As a customer, I want checkout to be blocked if any dish in my basket becomes out of stock or unpublished while I’m browsing.
+- [x] As a customer, I want to provide my name, delivery address, and contact email at checkout.
+- [x] As a customer, I want to pay using the payment provider during checkout.
+- [x] As a customer, I want a confirmation with a link so I can return to track my order.
+- [x] As a customer, I want to track the progress of my order as its status changes.
+- [x] As KDG, I want no more than 10 dishes to be available to customers at any moment.
+- [x] As KDG, I want to publish messages for the delivery service when an order is accepted and when it is ready for pickup.
+- [x] As KDG, I want to consume delivery service messages for picked up, delivered, and courier locations to update orders.
+- [x] As KDG, I want customers to be able to order without signing up or signing in.
+- [x] As KDG, I want each owner to manage exactly one restaurant.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## ❌ Unfinished / Planned Features
+
+List features that are planned, in progress, or not yet implemented.
+
+Example:
+- [ ] As an owner, I want to schedule a set of publishes/unpublishes to go live together at a chosen time.
+- [ ] As an owner, I want to set opening hours and manually open/close the restaurant at any moment.
+- [ ] As an owner, I want orders without a decision within five minutes to be automatically declined.
+- [ ] As a customer, I wAs KDG, I want to be able to see the price range evolution of a restaurant
+- [ ] As KDG, I want to adjust the price ranges criteria
+
+
+
