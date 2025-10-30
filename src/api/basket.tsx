@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { http } from "./http";
 
 export interface BasketItemResponse {
     dishId: string;
@@ -8,6 +9,8 @@ export interface BasketItemResponse {
 }
 
 export interface BasketResponse {
+    basketId?: string;
+    id?: string;
     items: BasketItemResponse[];
 }
 
@@ -15,12 +18,8 @@ export function useBasket() {
     return useQuery<BasketResponse>({
         queryKey: ["basket"],
         queryFn: async () => {
-            const res = await fetch("http://localhost:8080/api/public/basket", {
-                headers: { Accept: "application/json" },
-                credentials: "include",
-            });
-            if (!res.ok) throw new Error("Failed to load basket");
-            return res.json();
+            const { data } = await http.get("/api/public/basket");
+            return data;
         },
         refetchInterval: 5_000,
     });
@@ -30,14 +29,18 @@ export function useAddToBasket() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: async (args: { dishId: string; quantity: number }) => {
-            const res = await fetch("http://localhost:8080/api/public/basket/items", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify(args),
-            });
-            if (!res.ok) throw new Error("Failed to add to basket");
-            return res.text();
+            const { data } = await http.post("/api/public/basket/items", args);
+            return data;
+        },
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ["basket"] }),
+    });
+}
+
+export function useRemoveFromBasket() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (args: { basketId: string; dishId: string }) => {
+            await http.delete(`/api/public/basket/${args.basketId}/items/${args.dishId}`);
         },
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ["basket"] }),
     });

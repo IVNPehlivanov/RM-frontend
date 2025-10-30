@@ -16,12 +16,14 @@ import {
     Divider,
     Stack,
     CircularProgress,
+    IconButton,
 } from "@mui/material";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+import DeleteIcon from "@mui/icons-material/Delete";
 import Navbar from "../components/navbar";
 import keycloak from "../auth/keycloak";
 import { usePublicRestaurantDishes } from "../hooks/usePublicRestaurantDishes";
-import { useAddToBasket, useBasket } from "../api/basket";
+import { useAddToBasket, useBasket, useRemoveFromBasket } from "../api/basket";
 
 export default function CustomerMenuRoute() {
     const { restaurantId } = useParams<{ restaurantId: string }>();
@@ -33,7 +35,10 @@ export default function CustomerMenuRoute() {
         token
     );
     const add = useAddToBasket();
+    const remove = useRemoveFromBasket();
     const { data: basket } = useBasket();
+    
+    const basketId = basket?.basketId || basket?.id;
 
     const [open, setOpen] = useState(false);
     const [selectedTag, setSelectedTag] = useState<string>("ALL");
@@ -50,15 +55,12 @@ export default function CustomerMenuRoute() {
     const filteredDishes = useMemo(() => {
         if (!dishes) return [] as typeof dishes;
         let list = dishes;
-        // tag filter
         if (selectedTag !== "ALL") {
             list = list.filter((d) => Array.isArray(d.tags) && d.tags.includes(selectedTag));
         }
-        // type filter (multi-select)
         if (selectedTypes.size > 0) {
             list = list.filter((d) => selectedTypes.has(String(d.type)));
         }
-        // sorting
         const sorted = [...list].sort((a, b) => {
             switch (sort) {
                 case "price_asc":
@@ -82,7 +84,6 @@ export default function CustomerMenuRoute() {
             0
         ) ?? 0;
 
-    // Disable checkout if any basket item is no longer present in current published menu (unpublished or removed)
     const unavailableDishIds = new Set<string>();
     if (basket?.items && dishes) {
         const availableIds = new Set((dishes ?? []).map((d) => d.dishId));
@@ -148,7 +149,6 @@ export default function CustomerMenuRoute() {
                     </Typography>
                 )}
 
-                {/* Filters */}
                 {allTags.length > 0 && (
                     <Stack direction="row" spacing={1} flexWrap="wrap" mb={2}>
                         <Button
@@ -168,7 +168,6 @@ export default function CustomerMenuRoute() {
                                 {t}
                             </Button>
                         ))}
-                        {/* Type filter */}
                         <Divider orientation="vertical" flexItem sx={{ mx: 1 }} />
                         {["STARTER", "MAIN", "DESSERT", "DRINK"].map((t) => (
                             <Button
@@ -184,7 +183,6 @@ export default function CustomerMenuRoute() {
                                 {t}
                             </Button>
                         ))}
-                        {/* Sort */}
                         <Divider orientation="vertical" flexItem sx={{ mx: 1 }} />
                         <Button size="small" variant="outlined" onClick={() => setSort(sort === "price_asc" ? "price_desc" : sort === "price_desc" ? "name_asc" : "price_asc")}>Sort: {sort === "price_asc" ? "Price ↑" : sort === "price_desc" ? "Price ↓" : "Name A→Z"}</Button>
                     </Stack>
@@ -259,7 +257,6 @@ export default function CustomerMenuRoute() {
                 )}
             </Container>
 
-            {/* 🧺 Basket Drawer */}
             <Drawer
                 anchor="right"
                 open={open}
@@ -281,16 +278,32 @@ export default function CustomerMenuRoute() {
                                 key={idx}
                                 direction="row"
                                 justifyContent="space-between"
-                                mb={1}
+                                alignItems="center"
+                                sx={{ mb: 2, p: 1.5, bgcolor: "rgba(0,0,0,0.02)", borderRadius: 2 }}
                             >
-                                <Typography variant="body2">
-                                    {it.quantity} × {it.name ?? it.dishId}
-                                </Typography>
-                                <Typography variant="body2" fontWeight={500}>
-                                    {typeof it.price === "number"
-                                        ? `€${it.price.toFixed(2)}`
-                                        : ""}
-                                </Typography>
+                                <Box>
+                                    <Typography variant="body2" fontWeight={500}>
+                                        {it.quantity} × {it.name ?? it.dishId}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        {typeof it.price === "number"
+                                            ? `€${(it.price * it.quantity).toFixed(2)}`
+                                            : ""}
+                                    </Typography>
+                                </Box>
+                                <IconButton
+                                    size="small"
+                                    color="error"
+                                    onClick={() => {
+                                        if (basketId && it.dishId) {
+                                            remove.mutate({ basketId, dishId: it.dishId });
+                                        }
+                                    }}
+                                    disabled={remove.isPending || !basketId}
+                                    sx={{ ml: 1 }}
+                                >
+                                    <DeleteIcon fontSize="small" />
+                                </IconButton>
                             </Stack>
                         ))}
 

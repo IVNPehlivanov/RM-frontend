@@ -5,14 +5,14 @@ export interface OrderItemResponse {
     dishId?: string;
     name?: string;
     quantity?: number;
-    price?: number; // unit price (if provided)
-    unitPrice?: number; // alternative naming
-    amount?: number; // sometimes used for line subtotal
+    price?: number;
+    unitPrice?: number;
+    amount?: number;
 }
 
 export interface OrderResponse {
     orderId: string;
-    status?: string; // e.g. NEW, ACCEPTED, REJECTED, READY
+    status?: string;
     createdAt?: string;
     customerName?: string;
     customerEmail?: string;
@@ -36,7 +36,7 @@ export interface OrderStatusResponse {
     orderId: string;
     status: string;
     lastUpdated?: string;
-    reason?: string; // Rejection reason if status is REJECTED
+    reason?: string;
 }
 
 export function usePublicOrderStatus(orderId: string) {

@@ -14,7 +14,7 @@ export interface DishResponse {
 }
 
 export interface DraftResponse {
-    draftId?: string; // some backends may return `id`
+    draftId?: string;
     id?: string;
     name: string;
     description: string;
@@ -31,11 +31,10 @@ export function useDishes(restaurantId: string) {
             const { data } = await http.get(`/api/restaurant/${restaurantId}/dishes`);
             return data;
         },
-        enabled: !!restaurantId, // Only fetch when we have an ID
+        enabled: !!restaurantId,
     });
 }
 
-// Customer-facing: public/read-only dishes for a restaurant
 export function usePublicRestaurantDishes(restaurantId: string) {
     return useQuery<DishResponse[]>({
         queryKey: ["public-dishes", restaurantId],
@@ -138,7 +137,6 @@ export function useUpdateDraft(restaurantId: string) {
             tags?: string[];
             type?: string;
         }) => {
-            // Build body with only defined fields so backend doesn't overwrite with null/empty
             const body: Record<string, unknown> = {
                 restaurantId,
                 draftId: args.draftId,
@@ -161,7 +159,6 @@ export function useCopyDishToDraft(restaurantId: string) {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: async (args: { dishId: string }) => {
-            // Some backends expect dishId in the path segment; include in body as per spec
             const { data } = await http.post(`/api/restaurant/${restaurantId}/menu/draft/${args.dishId}/draft`, {
                 restaurantId,
                 dishId: args.dishId,

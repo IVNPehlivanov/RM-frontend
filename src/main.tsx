@@ -7,10 +7,9 @@ import KeycloakProvider from "./auth/keycloakProvider.tsx";
 
 import { ThemeProvider, createTheme, CssBaseline } from "@mui/material";
 
-// ✅ Create your custom MUI theme (colors, fonts, etc.)
 const theme = createTheme({
     palette: {
-        primary: { main: "#16a34a" }, // your green accent
+        primary: { main: "#16a34a" },
         secondary: { main: "#60a5fa" },
         background: {
             default: "#edf3ff",
@@ -31,7 +30,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <BrowserRouter>
             <QueryClientProvider client={queryClient}>
                 <ThemeProvider theme={theme}>
-                    {/* Applies Material UI global resets */}
                     <CssBaseline />
                     <App />
                 </ThemeProvider>

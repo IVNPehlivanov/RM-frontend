@@ -42,7 +42,6 @@ export default function TrackOrderPage() {
         data?.status ??
         (isLoading ? "LOADING" : isError ? "ERROR" : "NEW");
 
-    // Detect status changes
     useEffect(() => {
         if (status && status !== prevStatus && prevStatus !== null) {
             setStatusChanged(true);
@@ -104,7 +103,6 @@ export default function TrackOrderPage() {
                         </Stack>
                     </Stack>
 
-                    {/* Live indicator */}
                     <Stack direction="row" spacing={1} alignItems="center" mb={2}>
                         <Box
                             sx={{
@@ -139,7 +137,6 @@ export default function TrackOrderPage() {
 
                     {!isLoading && !isError && (
                         <>
-                            {/* Progress bar */}
                             <Box sx={{ mb: 3 }}>
                                 <LinearProgress
                                     variant="determinate"
@@ -225,28 +222,21 @@ export default function TrackOrderPage() {
     );
 }
 
-/* ---------------------- Progress Value ---------------------- */
 function getProgressValue(status: string): number {
-    // Map READY to IN_DELIVERY and PICKED_UP to DELIVERED since they transition quickly
     let mappedStatus = status;
     if (status === "READY") mappedStatus = "IN_DELIVERY";
     if (status === "PICKED_UP") mappedStatus = "DELIVERED";
     
-    // If rejected, only count NEW and REJECTED (2 stages)
     if (mappedStatus === "REJECTED") {
-        return 100; // Rejected is the final stage in its path
+        return 100;
     }
-    
-    // For normal flow, exclude REJECTED from calculation
     const normalStages = STAGES.filter((s) => s !== "REJECTED");
     const index = normalStages.indexOf(mappedStatus as any);
     if (index === -1) return 0;
     return ((index + 1) / normalStages.length) * 100;
 }
 
-/* ---------------------- Modern Timeline ---------------------- */
 function ModernProgressTimeline({ status, rejectionReason }: { status: string; rejectionReason?: string }) {
-    // Map READY to IN_DELIVERY and PICKED_UP to DELIVERED since they transition quickly
     let displayStatus = status;
     if (status === "READY") displayStatus = "IN_DELIVERY";
     if (status === "PICKED_UP") displayStatus = "DELIVERED";
@@ -308,13 +298,12 @@ function ModernProgressTimeline({ status, rejectionReason }: { status: string; r
                 }}
             >
                 {(() => {
-                    // If rejected, only show NEW → REJECTED path
                     if (isRejected) {
                         const visibleStages = ["NEW", "REJECTED"];
                         return visibleStages.map((stage, idx) => {
                             const config = stageConfig[stage];
                             const isActive = stage === "REJECTED";
-                            const isCompleted = stage === "NEW"; // NEW is completed when rejected
+                            const isCompleted = stage === "NEW";
                             return (
                                 <TimelineItem
                                     key={stage}
@@ -330,7 +319,6 @@ function ModernProgressTimeline({ status, rejectionReason }: { status: string; r
                         });
                     }
 
-                    // Otherwise, show normal flow: NEW → ACCEPTED → IN_DELIVERY → DELIVERED (exclude REJECTED)
                     const normalStages = STAGES.filter((s) => s !== "REJECTED");
                     return normalStages.map((stage, idx) => {
                         const originalIdx = STAGES.indexOf(stage);
@@ -388,7 +376,6 @@ function TimelineItem({
                 },
             }}
         >
-            {/* Icon Circle */}
             <Box
                 sx={{
                     position: "relative",
@@ -470,7 +457,6 @@ function TimelineItem({
                 )}
             </Box>
 
-            {/* Content Card */}
             <Box
                 sx={{
                     flex: 1,
@@ -598,7 +584,6 @@ function getStageDescription(stage: string, isActive: boolean, rejectionReason?:
     }
 }
 
-/* ---------------------- Labels ---------------------- */
 function labelFor(s: string) {
     switch (s) {
         case "NEW":

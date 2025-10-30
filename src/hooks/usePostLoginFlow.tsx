@@ -10,7 +10,6 @@ export function usePostLoginFlow() {
 
         console.log("🔐 Post-login flow started for:", keycloak.tokenParsed?.email);
 
-        // Step 1 → ensure owner is registered (backend will create if missing)
         fetch("http://localhost:8080/api/owner", {
             method: "POST",
             headers: {
@@ -19,7 +18,6 @@ export function usePostLoginFlow() {
         })
             .then((res) => {
                 if (!res.ok) throw new Error("Failed to register owner");
-                // Step 2 → now fetch owner info
                 return fetch("http://localhost:8080/api/owner/me", {
                     headers: { Authorization: `Bearer ${keycloak.token}` },
                 });

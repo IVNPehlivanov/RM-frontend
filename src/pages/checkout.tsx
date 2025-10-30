@@ -1,12 +1,12 @@
 import Navbar from "../components/navbar";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
 import keycloak from "../auth/keycloak";
 import {
     Container,
     Paper,
     Typography,
-    Grid,
     TextField,
     Button,
     CircularProgress,
@@ -14,21 +14,21 @@ import {
     Alert,
 } from "@mui/material";
 
+interface CheckoutFormData {
+    name: string;
+    email: string;
+    street: string;
+    number: string;
+    postalCode: string;
+    city: string;
+}
+
 export default function CheckoutPage() {
     const navigate = useNavigate();
-    const [form, setForm] = useState({
-        name: "",
-        email: "",
-        street: "",
-        number: "",
-        postalCode: "",
-        city: "",
-    });
+    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<CheckoutFormData>();
     const [status, setStatus] = useState<string>("");
-    const [loading, setLoading] = useState(false);
 
-    async function submit() {
-        setLoading(true);
+    async function onSubmit(data: CheckoutFormData) {
         setStatus("");
         try {
             const res = await fetch("http://localhost:8080/api/public/checkout", {
@@ -38,12 +38,11 @@ export default function CheckoutPage() {
                     ...(keycloak.token ? { Authorization: `Bearer ${keycloak.token}` } : {}),
                 },
                 credentials: "include",
-                body: JSON.stringify(form),
+                body: JSON.stringify(data),
             });
 
             if (!res.ok) throw new Error(`Checkout failed: ${res.status}`);
 
-            // Try to extract Location header
             const location = res.headers.get("Location") || res.headers.get("location");
             const locMatch = location?.match(/[\/]orders[\/]([0-9a-fA-F-]{36})/);
             if (locMatch && locMatch[1]) {
@@ -51,7 +50,6 @@ export default function CheckoutPage() {
                 return;
             }
 
-            // Try JSON body
             const jsonData = await res.clone().json().catch(() => null as any);
             const returnedId =
                 jsonData?.orderId ||
@@ -63,7 +61,6 @@ export default function CheckoutPage() {
                 return;
             }
 
-            // Fallback: raw text
             const raw = await res.text();
             const match = raw.match(
                 /[0-9a-fA-F-]{8}-[0-9a-fA-F-]{4}-[0-9a-fA-F-]{4}-[0-9a-fA-F-]{4}-[0-9a-fA-F-]{12}/
@@ -76,8 +73,6 @@ export default function CheckoutPage() {
             setStatus("✅ Order placed! You will receive a confirmation email.");
         } catch (e: any) {
             setStatus(e.message ?? "Checkout failed");
-        } finally {
-            setLoading(false);
         }
     }
 
@@ -102,67 +97,75 @@ export default function CheckoutPage() {
                         Please fill in your delivery information below.
                     </Typography>
 
-                    <Box
-                        sx={{
-                            display: "grid",
-                            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-                            gap: 2,
-                        }}
-                    >
-                        <TextField
-                            label="Name"
-                            value={form.name}
-                            onChange={(e) => setForm({ ...form, name: e.target.value })}
-                            fullWidth
-                            required
-                        />
-                        <TextField
-                            label="Email"
-                            value={form.email}
-                            onChange={(e) => setForm({ ...form, email: e.target.value })}
-                            fullWidth
-                            required
-                        />
-                        <TextField
-                            label="Street"
-                            value={form.street}
-                            onChange={(e) => setForm({ ...form, street: e.target.value })}
-                            fullWidth
-                            required
-                            sx={{ gridColumn: { sm: "1 / span 1" } }}
-                        />
-                        <TextField
-                            label="Number"
-                            value={form.number}
-                            onChange={(e) => setForm({ ...form, number: e.target.value })}
-                            fullWidth
-                            required
-                        />
-                        <TextField
-                            label="Postal Code"
-                            value={form.postalCode}
-                            onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
-                            fullWidth
-                            required
-                        />
-                        <TextField
-                            label="City"
-                            value={form.city}
-                            onChange={(e) => setForm({ ...form, city: e.target.value })}
-                            fullWidth
-                            required
-                        />
-                    </Box>
-
-                    <Box display="flex" justifyContent="flex-end" mt={4}>
-                        <Button
-                            variant="contained"
-                            color="primary"
-                            size="large"
-                            disabled={loading}
-                            onClick={submit}
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                        <Box
+                            sx={{
+                                display: "grid",
+                                gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+                                gap: 2,
+                            }}
                         >
-                            {loading ? (
+                            <TextField
+                                label="Name"
+                                {...register("name", { required: "Name is required" })}
+                                error={!!errors.name}
+                                helperText={errors.name?.message}
+                                fullWidth
+                            />
+                            <TextField
+                                label="Email"
+                                type="email"
+                                {...register("email", { 
+                                    required: "Email is required",
+                                    pattern: {
+                                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                                        message: "Invalid email address"
+                                    }
+                                })}
+                                error={!!errors.email}
+                                helperText={errors.email?.message}
+                                fullWidth
+                            />
+                            <TextField
+                                label="Street"
+                                {...register("street", { required: "Street is required" })}
+                                error={!!errors.street}
+                                helperText={errors.street?.message}
+                                fullWidth
+                                sx={{ gridColumn: { sm: "1 / span 1" } }}
+                            />
+                            <TextField
+                                label="Number"
+                                {...register("number", { required: "Number is required" })}
+                                error={!!errors.number}
+                                helperText={errors.number?.message}
+                                fullWidth
+                            />
+                            <TextField
+                                label="Postal Code"
+                                {...register("postalCode", { required: "Postal code is required" })}
+                                error={!!errors.postalCode}
+                                helperText={errors.postalCode?.message}
+                                fullWidth
+                            />
+                            <TextField
+                                label="City"
+                                {...register("city", { required: "City is required" })}
+                                error={!!errors.city}
+                                helperText={errors.city?.message}
+                                fullWidth
+                            />
+                        </Box>
+
+                        <Box display="flex" justifyContent="flex-end" mt={4}>
+                            <Button
+                                type="submit"
+                                variant="contained"
+                                color="primary"
+                                size="large"
+                                disabled={isSubmitting}
+                            >
+                                {isSubmitting ? (
                                 <>
                                     <CircularProgress
                                         size={22}
@@ -174,8 +177,9 @@ export default function CheckoutPage() {
                             ) : (
                                 "Place Order"
                             )}
-                        </Button>
-                    </Box>
+                            </Button>
+                        </Box>
+                    </form>
 
                     {status && (
                         <Box mt={3}>

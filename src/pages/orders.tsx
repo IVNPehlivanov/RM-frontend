@@ -103,7 +103,6 @@ function OrdersForRestaurant({
                         <BackButton to="/dashboard" />
                     </Stack>
 
-                    {/* Tabs */}
                     <Tabs
                         value={tab}
                         onChange={(_, v) => setTab(v)}
@@ -116,7 +115,6 @@ function OrdersForRestaurant({
                         <Tab label="Rejected" value="rejected" />
                     </Tabs>
 
-                    {/* Loading / Error states */}
                     {isLoading && (
                         <Box textAlign="center" py={4}>
                             <CircularProgress />
@@ -128,7 +126,6 @@ function OrdersForRestaurant({
                         </Typography>
                     )}
 
-                    {/* Orders list */}
                     <Stack spacing={2}>
                         {filtered.map((o) => (
                             <Card key={o.orderId} variant="outlined" sx={{ borderRadius: 2 }}>
@@ -235,7 +232,6 @@ function OrdersForRestaurant({
     );
 }
 
-/* ------------------ Helper Functions ------------------ */
 function chipColor(status?: string) {
     switch (status) {
         case "NEW":
@@ -266,5 +262,3 @@ function isActiveStatus(status?: string) {
     const s = (status || "").toUpperCase();
     return isPendingStatus(s) || s === "ACCEPTED";
 }
-
-// price helpers removed for restaurant context (no pricing shown)

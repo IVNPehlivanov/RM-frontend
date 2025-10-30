@@ -9,14 +9,12 @@ import { useCopyDishToDraft } from "../hooks/useCopyDishToDraft";
 import { createDraft, publishAllDrafts } from "../api/dishes";
 import { useQueryClient } from "@tanstack/react-query";
 import { uploadImage } from "../api/files";
-import keycloak from "../auth/keycloak";
 import {
     Box,
     Container,
     Typography,
     Tabs,
     Tab,
-    // Grid,
     Card,
     CardMedia,
     CardContent,
@@ -39,7 +37,6 @@ interface Props {
 }
 
 export default function DishesPage({ restaurantId }: Props) {
-    // const token = keycloak.token ?? ""; // not used here
     const { data: dishes, isLoading, isError } = useDishes(restaurantId);
     const { data: drafts } = useDrafts(restaurantId);
     const updateStock = useUpdateStockStatus(restaurantId);
@@ -321,7 +318,6 @@ export default function DishesPage({ restaurantId }: Props) {
                                     )}
                                 </CardActions>
 
-                                {/* Inline draft editor */}
                                 {editingDraftId === id && (
                                     <Box sx={{ px: 2, pb: 2 }}>
                                         <InlineDraftEditor
@@ -342,7 +338,6 @@ export default function DishesPage({ restaurantId }: Props) {
                 </Typography>
             )}
 
-            {/* Dialog for create draft */}
             <Dialog open={showForm} onClose={() => setShowForm(false)} maxWidth="sm" fullWidth>
                 <DialogTitle>Create New Draft</DialogTitle>
                 <DialogContent sx={{ pt: 2 }}>
@@ -381,7 +376,6 @@ export default function DishesPage({ restaurantId }: Props) {
                                     onChange={async (e) => {
                                         const file = e.target.files?.[0];
                                         if (!file) return;
-                                        // Show immediate preview
                                         const prev = formValues.pictureUrl;
                                         const preview = URL.createObjectURL(file);
                                         setFormValues({ ...formValues, pictureUrl: preview });
@@ -404,7 +398,6 @@ export default function DishesPage({ restaurantId }: Props) {
                                 />
                             )}
                         </Stack>
-                        {/* Food tags selector */}
                         <Stack direction="row" spacing={1} flexWrap="wrap">
                             {["LACTOSE", "GLUTEN", "ZERO_SUGAR", "VEGAN", "LGBTQ_FRIENDLY"].map((t) => {
                                 const selected = formValues.tags.split(",").map((s: string) => s.trim()).filter(Boolean).includes(t);
@@ -462,7 +455,6 @@ export default function DishesPage({ restaurantId }: Props) {
             </Dialog>
         </Container>
         
-        {/* Publish limit error */}
         <Dialog open={limitErrorOpen} onClose={() => setLimitErrorOpen(false)}>
             <DialogTitle>Publish limit reached</DialogTitle>
             <DialogContent>
@@ -476,7 +468,6 @@ export default function DishesPage({ restaurantId }: Props) {
     );
 }
 
-/* -------------------- Inline Draft Editor -------------------- */
 function InlineDraftEditor({
                                initial,
                                onSave,

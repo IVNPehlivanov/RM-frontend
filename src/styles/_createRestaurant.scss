@@ -10,9 +10,9 @@
 
 .create-restaurant {
   display: flex;
-  flex-direction: column; /* stack navbar and form */
+  flex-direction: column;
   justify-content: flex-start;
-  align-items: center; /* center the form horizontally */
+  align-items: center;
   min-height: 100vh;
   background: linear-gradient(135deg, #f8f9fa 0%, #e8eaf6 100%);
   padding-top: 4rem;

@@ -16,13 +16,11 @@ export default function KeycloakProvider({ children }: Props) {
             .then(async (authenticated) => {
                 if (authenticated && keycloak.token) {
                     try {
-                        // Call backend to register the owner
                         await registerOwner(keycloak.token);
                         console.log("✅ Owner registered successfully");
-                        // If we landed on root after login, forward into post-login flow
                         if (window.location.pathname === "/") {
                             window.location.replace("/post-login");
-                            return; // prevent flashing of children before redirect
+                            return;
                         }
                     } catch (err) {
                         console.error("⚠️ Owner registration failed:", err);

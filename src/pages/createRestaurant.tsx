@@ -1,29 +1,53 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useForm, useFieldArray, Controller } from "react-hook-form";
 import keycloak from "../auth/keycloak";
 import "../styles/_createRestaurant.scss";
 import Navbar from "../components/navbar.tsx";
 import { uploadImage } from "../api/files";
 
+interface RestaurantFormData {
+    ownerId: string;
+    name: string;
+    contactEmail: string;
+    cuisineType: string;
+    defaultPreparationTimeMinutes: number;
+    pictureUrls: string[];
+    address: {
+        street: string;
+        number: string;
+        postalCode: string;
+        city: string;
+    };
+}
+
 export default function CreateRestaurant() {
     const navigate = useNavigate();
-
-    // Form state
-    const [form, setForm] = useState({
-        ownerId: "",
-        name: "",
-        contactEmail: "",
-        cuisineType: "",
-        defaultPreparationTimeMinutes: 20,
-        pictureUrls: [""],
-        address: { street: "", number: "", postalCode: "", city: "" },
+    const { register, handleSubmit, control, setValue, formState: { errors, isSubmitting } } = useForm<RestaurantFormData>({
+        defaultValues: {
+            ownerId: "",
+            name: "",
+            contactEmail: "",
+            cuisineType: "",
+            defaultPreparationTimeMinutes: 20,
+            pictureUrls: [""],
+            address: {
+                street: "",
+                number: "",
+                postalCode: "",
+                city: "",
+            },
+        },
     });
 
-    const [loading, setLoading] = useState(false);
+    const { fields, append, remove } = useFieldArray({
+        control,
+        name: "pictureUrls",
+    });
+
     const [error, setError] = useState<string | null>(null);
     const [checkingOwner, setCheckingOwner] = useState(true);
 
-    // 🧠 Step 1: Check if owner already has a restaurant
     useEffect(() => {
         async function checkOwner() {
             try {
@@ -33,11 +57,10 @@ export default function CreateRestaurant() {
                 if (res.ok) {
                     const owner = await res.json();
                     if (owner.restaurantId) {
-                        // ✅ Already has a restaurant — skip form entirely
                         navigate("/dashboard", { replace: true });
                         return;
                     }
-                    setForm(prev => ({ ...prev, ownerId: owner.id }));
+                    setValue("ownerId", owner.id);
                 } else {
                     console.warn("Owner not found or unauthorized");
                 }
@@ -49,45 +72,21 @@ export default function CreateRestaurant() {
         }
 
         checkOwner();
-    }, [navigate]);
-
-    // 🧱 Step 2: Handle form changes
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-        const { name, value } = e.target;
-        if (["street", "number", "postalCode", "city"].includes(name)) {
-            setForm({ ...form, address: { ...form.address, [name]: value } });
-        } else {
-            setForm({ ...form, [name]: value });
-        }
-    };
-
-    const handlePictureChange = (index: number, value: string) => {
-        const newPics = [...form.pictureUrls];
-        newPics[index] = value;
-        setForm({ ...form, pictureUrls: newPics });
-    };
+    }, [navigate, setValue]);
 
     const handlePictureUpload = async (index: number, file?: File | null) => {
         if (!file) return;
         try {
             const url = await uploadImage(file);
-            handlePictureChange(index, url);
+            setValue(`pictureUrls.${index}`, url);
         } catch (e) {
             console.error(e);
             setError("Image upload failed. Try a smaller file or different format.");
         }
     };
 
-    const addPictureField = () => {
-        setForm({ ...form, pictureUrls: [...form.pictureUrls, ""] });
-    };
-
-    // 🧾 Step 3: Submit form to backend
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
+    const onSubmit = async (data: RestaurantFormData) => {
         setError(null);
-
         try {
             const response = await fetch("http://localhost:8080/api/restaurant", {
                 method: "POST",
@@ -96,7 +95,7 @@ export default function CreateRestaurant() {
                     Authorization: `Bearer ${keycloak.token}`,
                 },
                 body: JSON.stringify({
-                    ...form,
+                    ...data,
                     schedule: {
                         dailyHours: {
                             MONDAY: { startTime: "09:00", endTime: "18:00" },
@@ -108,16 +107,12 @@ export default function CreateRestaurant() {
 
             if (!response.ok) throw new Error("Failed to create restaurant");
 
-            // ✅ redirect to dashboard after successful creation
             navigate("/dashboard", { replace: true });
         } catch (err: any) {
             setError(err.message || "Something went wrong");
-        } finally {
-            setLoading(false);
         }
     };
 
-    // 🕓 Step 4: Show loader while checking owner status
     if (checkingOwner) {
         return (
             <div className="loading-screen">
@@ -126,7 +121,6 @@ export default function CreateRestaurant() {
         );
     }
 
-    // 🧠 Step 5: Show restaurant creation form only if owner has none
     return (
         <div className="create-restaurant">
             <Navbar></Navbar>
@@ -134,26 +128,33 @@ export default function CreateRestaurant() {
                 <h1>Register Your Restaurant</h1>
                 <p>Complete the details below to get started 🍽️</p>
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit(onSubmit)}>
                     <label>
                         Restaurant Name
-                        <input name="name" value={form.name} onChange={handleChange} required />
+                        <input
+                            {...register("name", { required: "Restaurant name is required" })}
+                        />
+                        {errors.name && <span className="error">{errors.name.message}</span>}
                     </label>
 
                     <label>
                         Contact Email
                         <input
-                            name="contactEmail"
                             type="email"
-                            value={form.contactEmail}
-                            onChange={handleChange}
-                            required
+                            {...register("contactEmail", {
+                                required: "Email is required",
+                                pattern: {
+                                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                                    message: "Invalid email address"
+                                }
+                            })}
                         />
+                        {errors.contactEmail && <span className="error">{errors.contactEmail.message}</span>}
                     </label>
 
                     <label>
                         Cuisine Type
-                        <select name="cuisineType" value={form.cuisineType} onChange={handleChange} required>
+                        <select {...register("cuisineType", { required: "Cuisine type is required" })}>
                             <option value="">Select cuisine</option>
                             <option value="ITALIAN">Italian</option>
                             <option value="JAPANESE">Japanese</option>
@@ -161,36 +162,60 @@ export default function CreateRestaurant() {
                             <option value="BULGARIAN">Bulgarian</option>
                             <option value="MACEDONIAN">Macedonian</option>
                         </select>
+                        {errors.cuisineType && <span className="error">{errors.cuisineType.message}</span>}
                     </label>
 
                     <label>
                         Default Preparation Time (minutes)
                         <input
-                            name="defaultPreparationTimeMinutes"
                             type="number"
                             min={1}
-                            value={form.defaultPreparationTimeMinutes}
-                            onChange={handleChange}
+                            {...register("defaultPreparationTimeMinutes", {
+                                valueAsNumber: true,
+                                min: { value: 1, message: "Must be at least 1 minute" }
+                            })}
                         />
+                        {errors.defaultPreparationTimeMinutes && <span className="error">{errors.defaultPreparationTimeMinutes.message}</span>}
                     </label>
 
                     <fieldset>
                         <legend>Address</legend>
-                        <input name="street" placeholder="Street" value={form.address.street} onChange={handleChange} required />
-                        <input name="number" placeholder="Number" value={form.address.number} onChange={handleChange} required />
-                        <input name="postalCode" placeholder="Postal Code" value={form.address.postalCode} onChange={handleChange} required />
-                        <input name="city" placeholder="City" value={form.address.city} onChange={handleChange} required />
+                        <input
+                            placeholder="Street"
+                            {...register("address.street", { required: "Street is required" })}
+                        />
+                        {errors.address?.street && <span className="error">{errors.address.street.message}</span>}
+                        <input
+                            placeholder="Number"
+                            {...register("address.number", { required: "Number is required" })}
+                        />
+                        {errors.address?.number && <span className="error">{errors.address.number.message}</span>}
+                        <input
+                            placeholder="Postal Code"
+                            {...register("address.postalCode", { required: "Postal code is required" })}
+                        />
+                        {errors.address?.postalCode && <span className="error">{errors.address.postalCode.message}</span>}
+                        <input
+                            placeholder="City"
+                            {...register("address.city", { required: "City is required" })}
+                        />
+                        {errors.address?.city && <span className="error">{errors.address.city.message}</span>}
                     </fieldset>
 
                     <fieldset>
                         <legend>Picture URLs</legend>
-                        {form.pictureUrls.map((url, idx) => (
-                            <div key={idx} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                                <input
-                                    placeholder={`Picture URL #${idx + 1}`}
-                                    value={url}
-                                    onChange={(e) => handlePictureChange(idx, e.target.value)}
-                                    style={{ flex: 1 }}
+                        {fields.map((field, idx) => (
+                            <div key={field.id} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                                <Controller
+                                    name={`pictureUrls.${idx}`}
+                                    control={control}
+                                    render={({ field: urlField }) => (
+                                        <input
+                                            placeholder={`Picture URL #${idx + 1}`}
+                                            {...urlField}
+                                            style={{ flex: 1 }}
+                                        />
+                                    )}
                                 />
                                 <label style={{
                                     padding: "0.5rem 0.75rem",
@@ -207,24 +232,40 @@ export default function CreateRestaurant() {
                                         onChange={(e) => handlePictureUpload(idx, e.target.files?.[0] || null)}
                                     />
                                 </label>
-                                {url && (
-                                    <img
-                                        src={url}
-                                        alt={`preview-${idx}`}
-                                        style={{ width: 56, height: 40, objectFit: "cover", borderRadius: 6, border: "1px solid #e5e7eb" }}
-                                    />
+                                {fields.length > 1 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => remove(idx)}
+                                        className="secondary-btn"
+                                        style={{ padding: "0.5rem", minWidth: "auto" }}
+                                    >
+                                        Remove
+                                    </button>
                                 )}
+                                <Controller
+                                    name={`pictureUrls.${idx}`}
+                                    control={control}
+                                    render={({ field: urlField }) => (
+                                        urlField.value && (
+                                            <img
+                                                src={urlField.value}
+                                                alt={`preview-${idx}`}
+                                                style={{ width: 56, height: 40, objectFit: "cover", borderRadius: 6, border: "1px solid #e5e7eb" }}
+                                            />
+                                        )
+                                    )}
+                                />
                             </div>
                         ))}
-                        <button type="button" onClick={addPictureField} className="secondary-btn">
+                        <button type="button" onClick={() => append("")} className="secondary-btn">
                             + Add Another Picture
                         </button>
                     </fieldset>
 
                     {error && <p className="error">{error}</p>}
 
-                    <button type="submit" disabled={loading}>
-                        {loading ? "Submitting..." : "Create Restaurant"}
+                    <button type="submit" disabled={isSubmitting}>
+                        {isSubmitting ? "Submitting..." : "Create Restaurant"}
                     </button>
                 </form>
             </div>
