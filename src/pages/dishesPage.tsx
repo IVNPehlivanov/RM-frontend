@@ -6,7 +6,7 @@ import { useUpdateStockStatus } from "../hooks/useUpdateStockStatus";
 import { usePublishDraft } from "../hooks/usePublishDraft";
 import { useUpdateDraft } from "../hooks/useUpdateDraft";
 import { useCopyDishToDraft } from "../hooks/useCopyDishToDraft";
-import { createDraft, publishAllDrafts } from "../api/dishes";
+import { useCreateDraft, publishAllDrafts } from "../api/dishes";
 import { useQueryClient } from "@tanstack/react-query";
 import { uploadImage } from "../api/files";
 import {
@@ -44,6 +44,7 @@ export default function DishesPage({ restaurantId }: Props) {
     const publishDraft = usePublishDraft(restaurantId);
     const updateDraft = useUpdateDraft(restaurantId);
     const copyToDraft = useCopyDishToDraft(restaurantId);
+    const createDraft = useCreateDraft(restaurantId);
 
     const [view, setView] = useState<"live" | "drafts">("live");
     const [showForm, setShowForm] = useState(false);
@@ -74,19 +75,35 @@ export default function DishesPage({ restaurantId }: Props) {
         );
 
     const handleCreateDraft = async () => {
-        await createDraft(restaurantId, {
-            name: formValues.name,
-            description: formValues.description,
-            price: Number(formValues.price),
-            pictureUrl: formValues.pictureUrl,
-            tags: formValues.tags
-                .split(",")
-                .map((t: string) => t.trim())
-                .filter(Boolean),
-            type: formValues.type,
-        });
-        setShowForm(false);
-        alert("Draft created. You can publish it later.");
+        createDraft.mutate(
+            {
+                name: formValues.name,
+                description: formValues.description,
+                price: Number(formValues.price),
+                pictureUrl: formValues.pictureUrl,
+                tags: formValues.tags
+                    .split(",")
+                    .map((t: string) => t.trim())
+                    .filter(Boolean),
+                type: formValues.type,
+            },
+            {
+                onSuccess: () => {
+                    setShowForm(false);
+                    setFormValues({
+                        name: "",
+                        description: "",
+                        price: "",
+                        pictureUrl: "",
+                        tags: "",
+                        type: "MAIN",
+                    });
+                },
+                onError: () => {
+                    alert("Failed to create draft. Please try again.");
+                },
+            }
+        );
     };
 
     const handleEditDraft = async (id: string, vals: any) => {

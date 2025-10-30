@@ -92,19 +92,24 @@ export function useUpdateDishState(restaurantId: string) {
     });
 }
 
-export async function createDraft(
-    restaurantId: string,
-    draft: {
-        name: string;
-        description: string;
-        price: number;
-        pictureUrl: string;
-        tags: string[];
-        type: string;
-    }
-) {
-    const { data } = await http.post(`/api/restaurant/${restaurantId}/menu/draft`, draft);
-    return data;
+export function useCreateDraft(restaurantId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (draft: {
+            name: string;
+            description: string;
+            price: number;
+            pictureUrl: string;
+            tags: string[];
+            type: string;
+        }) => {
+            const { data } = await http.post(`/api/restaurant/${restaurantId}/menu/draft`, draft);
+            return data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["drafts", restaurantId] });
+        },
+    });
 }
 
 export function usePublishDraft(restaurantId: string) {
