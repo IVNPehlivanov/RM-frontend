@@ -32,8 +32,15 @@ export function useOrders(restaurantId: string) {
     });
 }
 
+export interface OrderStatusResponse {
+    orderId: string;
+    status: string;
+    lastUpdated?: string;
+    reason?: string; // Rejection reason if status is REJECTED
+}
+
 export function usePublicOrderStatus(orderId: string) {
-    return useQuery<{ status: string }>({
+    return useQuery<OrderStatusResponse>({
         queryKey: ["public-order-status", orderId],
         queryFn: async () => {
             const { data } = await http.get(`/api/public/orders/${orderId}/status`, { withCredentials: true });

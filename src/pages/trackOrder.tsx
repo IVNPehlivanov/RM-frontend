@@ -1,7 +1,6 @@
 import Navbar from "../components/navbar";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { usePublicOrderStatus } from "../hooks/usePublicOrderStatus";
-import BackButton from "../components/BackButton";
 import { useEffect, useState } from "react";
 import {
     Container,
@@ -13,6 +12,7 @@ import {
     Chip,
     Alert,
     LinearProgress,
+    IconButton,
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import DeliveryDiningIcon from "@mui/icons-material/DeliveryDining";
@@ -20,11 +20,13 @@ import LocalDiningIcon from "@mui/icons-material/LocalDining";
 import CancelIcon from "@mui/icons-material/Cancel";
 import PendingIcon from "@mui/icons-material/Pending";
 import RadioButtonCheckedIcon from "@mui/icons-material/RadioButtonChecked";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
-const STAGES = ["NEW", "ACCEPTED", "READY", "PICKED_UP", "REJECTED"] as const;
+const STAGES = ["NEW", "ACCEPTED", "IN_DELIVERY", "DELIVERED", "REJECTED"] as const;
 
 export default function TrackOrderPage() {
     const { orderId } = useParams<{ orderId: string }>();
+    const navigate = useNavigate();
     const [prevStatus, setPrevStatus] = useState<string | null>(null);
     const [statusChanged, setStatusChanged] = useState(false);
 
@@ -81,10 +83,25 @@ export default function TrackOrderPage() {
                         alignItems="center"
                         mb={3}
                     >
-                        <Typography variant="h4" fontWeight={600}>
-                            Track Your Order
-                        </Typography>
-                        <BackButton />
+                        <Stack direction="row" alignItems="center" spacing={2}>
+                            <IconButton
+                                onClick={() => navigate(-1)}
+                                sx={{
+                                    backgroundColor: "#f3f4f6",
+                                    color: "#374151",
+                                    "&:hover": {
+                                        backgroundColor: "#e5e7eb",
+                                        transform: "translateX(-2px)",
+                                    },
+                                    transition: "all 0.2s ease",
+                                }}
+                            >
+                                <ArrowBackIcon />
+                            </IconButton>
+                            <Typography variant="h4" fontWeight={600}>
+                                Track Your Order
+                            </Typography>
+                        </Stack>
                     </Stack>
 
                     {/* Live indicator */}
@@ -139,7 +156,7 @@ export default function TrackOrderPage() {
                                 />
                             </Box>
 
-                            <ModernProgressTimeline status={status} />
+                            <ModernProgressTimeline status={status} rejectionReason={data?.reason} />
 
                             {statusChanged && (
                                 <Alert
@@ -160,11 +177,17 @@ export default function TrackOrderPage() {
                             <Box mt={3}>
                                 <Chip
                                     icon={<RadioButtonCheckedIcon />}
-                                    label={`${labelFor(status)}`}
+                                    label={`${labelFor(
+                                        status === "READY" 
+                                            ? "IN_DELIVERY" 
+                                            : status === "PICKED_UP" 
+                                                ? "DELIVERED" 
+                                                : status
+                                    )}`}
                                     color={
                                         status === "REJECTED"
                                             ? "error"
-                                            : status === "READY" || status === "PICKED_UP"
+                                            : status === "READY" || status === "IN_DELIVERY" || status === "PICKED_UP" || status === "DELIVERED"
                                                 ? "success"
                                                 : status === "ACCEPTED"
                                                     ? "primary"
@@ -204,15 +227,31 @@ export default function TrackOrderPage() {
 
 /* ---------------------- Progress Value ---------------------- */
 function getProgressValue(status: string): number {
-    const index = STAGES.indexOf(status as any);
+    // Map READY to IN_DELIVERY and PICKED_UP to DELIVERED since they transition quickly
+    let mappedStatus = status;
+    if (status === "READY") mappedStatus = "IN_DELIVERY";
+    if (status === "PICKED_UP") mappedStatus = "DELIVERED";
+    
+    // If rejected, only count NEW and REJECTED (2 stages)
+    if (mappedStatus === "REJECTED") {
+        return 100; // Rejected is the final stage in its path
+    }
+    
+    // For normal flow, exclude REJECTED from calculation
+    const normalStages = STAGES.filter((s) => s !== "REJECTED");
+    const index = normalStages.indexOf(mappedStatus as any);
     if (index === -1) return 0;
-    return ((index + 1) / STAGES.length) * 100;
+    return ((index + 1) / normalStages.length) * 100;
 }
 
 /* ---------------------- Modern Timeline ---------------------- */
-function ModernProgressTimeline({ status }: { status: string }) {
-    const activeIndex = STAGES.indexOf((status as any) ?? "NEW");
-    const isRejected = status === "REJECTED";
+function ModernProgressTimeline({ status, rejectionReason }: { status: string; rejectionReason?: string }) {
+    // Map READY to IN_DELIVERY and PICKED_UP to DELIVERED since they transition quickly
+    let displayStatus = status;
+    if (status === "READY") displayStatus = "IN_DELIVERY";
+    if (status === "PICKED_UP") displayStatus = "DELIVERED";
+    const activeIndex = STAGES.indexOf((displayStatus as any) ?? "NEW");
+    const isRejected = displayStatus === "REJECTED";
 
     const stageConfig: Record<string, { icon: JSX.Element; color: string; bgColor: string }> = {
         NEW: {
@@ -225,15 +264,15 @@ function ModernProgressTimeline({ status }: { status: string }) {
             color: "#3b82f6",
             bgColor: "#dbeafe",
         },
-        READY: {
-            icon: <CheckCircleIcon sx={{ fontSize: 28 }} />,
+        IN_DELIVERY: {
+            icon: <DeliveryDiningIcon sx={{ fontSize: 28 }} />,
             color: "#10b981",
             bgColor: "#d1fae5",
         },
-        PICKED_UP: {
-            icon: <DeliveryDiningIcon sx={{ fontSize: 28 }} />,
-            color: "#8b5cf6",
-            bgColor: "#ede9fe",
+        DELIVERED: {
+            icon: <CheckCircleIcon sx={{ fontSize: 28 }} />,
+            color: "#10b981",
+            bgColor: "#d1fae5",
         },
         REJECTED: {
             icon: <CancelIcon sx={{ fontSize: 28 }} />,
@@ -257,7 +296,9 @@ function ModernProgressTimeline({ status }: { status: string }) {
                         top: 60,
                         bottom: 60,
                         width: 3,
-                        background: "linear-gradient(to bottom, #10b981 0%, #3b82f6 50%, #e5e7eb 100%)",
+                        background: isRejected
+                            ? "linear-gradient(to bottom, #10b981 0%, #ef4444 100%)"
+                            : "linear-gradient(to bottom, #10b981 0%, #3b82f6 50%, #e5e7eb 100%)",
                         backgroundSize: "100%",
                         backgroundPosition: "0% 0%",
                         transition: "background-position 0.8s ease",
@@ -266,39 +307,50 @@ function ModernProgressTimeline({ status }: { status: string }) {
                     },
                 }}
             >
-                {STAGES.map((stage, idx) => {
-                    if (isRejected && stage !== "REJECTED") return null;
-                    if (isRejected && stage === "REJECTED") {
+                {(() => {
+                    // If rejected, only show NEW → REJECTED path
+                    if (isRejected) {
+                        const visibleStages = ["NEW", "REJECTED"];
+                        return visibleStages.map((stage, idx) => {
+                            const config = stageConfig[stage];
+                            const isActive = stage === "REJECTED";
+                            const isCompleted = stage === "NEW"; // NEW is completed when rejected
+                            return (
+                                <TimelineItem
+                                    key={stage}
+                                    stage={stage}
+                                    config={config}
+                                    isActive={isActive}
+                                    isCompleted={isCompleted}
+                                    isRejected={true}
+                                    delay={idx * 0.1}
+                                    rejectionReason={stage === "REJECTED" ? rejectionReason : undefined}
+                                />
+                            );
+                        });
+                    }
+
+                    // Otherwise, show normal flow: NEW → ACCEPTED → IN_DELIVERY → DELIVERED (exclude REJECTED)
+                    const normalStages = STAGES.filter((s) => s !== "REJECTED");
+                    return normalStages.map((stage, idx) => {
+                        const originalIdx = STAGES.indexOf(stage);
+                        const isActive = originalIdx === activeIndex;
+                        const isCompleted = originalIdx < activeIndex;
                         const config = stageConfig[stage];
                         return (
                             <TimelineItem
                                 key={stage}
                                 stage={stage}
                                 config={config}
-                                isActive={true}
-                                isCompleted={false}
-                                isRejected={true}
+                                isActive={isActive}
+                                isCompleted={isCompleted}
+                                isRejected={false}
                                 delay={idx * 0.1}
+                                rejectionReason={undefined}
                             />
                         );
-                    }
-
-                    const isActive = idx === activeIndex;
-                    const isCompleted = idx < activeIndex;
-                    const config = stageConfig[stage];
-
-                    return (
-                        <TimelineItem
-                            key={stage}
-                            stage={stage}
-                            config={config}
-                            isActive={isActive}
-                            isCompleted={isCompleted}
-                            isRejected={false}
-                            delay={idx * 0.1}
-                        />
-                    );
-                })}
+                    });
+                })()}
             </Box>
         </Box>
     );
@@ -311,6 +363,7 @@ function TimelineItem({
     isCompleted,
     isRejected,
     delay,
+    rejectionReason,
 }: {
     stage: string;
     config: { icon: JSX.Element; color: string; bgColor: string };
@@ -318,6 +371,7 @@ function TimelineItem({
     isCompleted: boolean;
     isRejected: boolean;
     delay: number;
+    rejectionReason?: string;
 }) {
     return (
         <Box
@@ -477,7 +531,7 @@ function TimelineItem({
                         fontSize: "0.85rem",
                     }}
                 >
-                    {getStageDescription(stage, isActive)}
+                    {getStageDescription(stage, isActive, rejectionReason)}
                 </Typography>
                 {isActive && (
                     <Box
@@ -511,17 +565,17 @@ function TimelineItem({
     );
 }
 
-function getStageDescription(stage: string, isActive: boolean): string {
+function getStageDescription(stage: string, isActive: boolean, rejectionReason?: string): string {
     if (!isActive) {
         switch (stage) {
             case "NEW":
                 return "Your order is waiting to be confirmed";
             case "ACCEPTED":
                 return "Restaurant has accepted your order";
-            case "READY":
-                return "Your order is ready for pickup";
-            case "PICKED_UP":
-                return "Order has been picked up";
+            case "IN_DELIVERY":
+                return "Your order is on its way";
+            case "DELIVERED":
+                return "Order has been delivered";
             case "REJECTED":
                 return "Unfortunately, your order was rejected";
             default:
@@ -533,12 +587,12 @@ function getStageDescription(stage: string, isActive: boolean): string {
             return "Waiting for restaurant confirmation...";
         case "ACCEPTED":
             return "Kitchen is preparing your order";
-        case "READY":
-            return "Ready! You can pick it up now";
-        case "PICKED_UP":
-            return "On the way to your location";
+        case "IN_DELIVERY":
+            return "Your order is being delivered to you";
+        case "DELIVERED":
+            return "Your order has been successfully delivered!";
         case "REJECTED":
-            return "Contact the restaurant for details";
+            return rejectionReason || "Contact the restaurant for details";
         default:
             return "";
     }
@@ -551,10 +605,10 @@ function labelFor(s: string) {
             return "Waiting Confirmation";
         case "ACCEPTED":
             return "Accepted";
-        case "READY":
-            return "Ready for Pickup";
-        case "PICKED_UP":
-            return "Picked Up / En Route";
+        case "IN_DELIVERY":
+            return "In Delivery";
+        case "DELIVERED":
+            return "Delivered";
         case "REJECTED":
             return "Rejected";
         default:
