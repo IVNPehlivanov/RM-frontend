@@ -1,0 +1,18 @@
+@use "variables";
+@use "mixins";
+
+.navbar {
+  @include mixins.flex-center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+
+
+  h1 {
+    color: variables.$primary-color;
+    font-size: 1.8rem;
+  }
+
+  button {
+    @include mixins.button(variables.$primary-color);
+  }
+}

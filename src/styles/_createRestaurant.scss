@@ -1,0 +1,115 @@
+.loading-screen {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #333;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e8eaf6 100%);
+}
+
+.create-restaurant {
+  display: flex;
+  flex-direction: column; /* stack navbar and form */
+  justify-content: flex-start;
+  align-items: center; /* center the form horizontally */
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e8eaf6 100%);
+  padding-top: 4rem;
+
+  .form-container {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    width: 90%;
+    max-width: 600px;
+    padding: 2rem 3rem;
+    animation: fadeIn 0.3s ease-in-out;
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: #555;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+
+      label {
+        display: flex;
+        flex-direction: column;
+        font-weight: 600;
+        color: #333;
+
+        input,
+        select {
+          margin-top: 0.4rem;
+          padding: 0.5rem;
+          border-radius: 6px;
+          border: 1px solid #ccc;
+          font-size: 1rem;
+        }
+      }
+
+      fieldset {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+
+        legend {
+          font-weight: 600;
+          color: #444;
+        }
+      }
+
+      .secondary-btn {
+        background: transparent;
+        color: #007bff;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        margin-top: 0.5rem;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+
+      .error {
+        color: red;
+        font-weight: bold;
+      }
+
+      button[type="submit"] {
+        background: #007bff;
+        color: white;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        padding: 0.75rem;
+        cursor: pointer;
+        font-size: 1rem;
+
+        &:hover {
+          background: #0056b3;
+        }
+
+        &:disabled {
+          background: #ccc;
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+}

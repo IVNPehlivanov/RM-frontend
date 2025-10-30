@@ -1,0 +1,11 @@
+body {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  color: #333;
+  background:
+          radial-gradient(circle at 20% 20%, rgba(86, 160, 255, 0.10) 0%, transparent 45%),
+          radial-gradient(circle at 80% 0%, rgba(16, 185, 129, 0.10) 0%, transparent 35%),
+          linear-gradient(180deg, #edf3ff 0%, #eaf7f2 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+}

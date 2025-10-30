@@ -1,0 +1,23 @@
+.home {
+  text-align: center;
+  color: white;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+
+  // Add these properties:
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; // Makes it take full viewport height
+
+  h1 {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin-top: auto; // This will now push the <p> to the bottom
+  }
+}
