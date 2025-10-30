@@ -102,64 +102,57 @@ export default function CheckoutPage() {
                         Please fill in your delivery information below.
                     </Typography>
 
-                    <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6}>
-                            <TextField
-                                label="Name"
-                                value={form.name}
-                                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                fullWidth
-                                required
-                            />
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
-                            <TextField
-                                label="Email"
-                                value={form.email}
-                                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                                fullWidth
-                                required
-                            />
-                        </Grid>
-                        <Grid item xs={12} sm={8}>
-                            <TextField
-                                label="Street"
-                                value={form.street}
-                                onChange={(e) => setForm({ ...form, street: e.target.value })}
-                                fullWidth
-                                required
-                            />
-                        </Grid>
-                        <Grid item xs={12} sm={4}>
-                            <TextField
-                                label="Number"
-                                value={form.number}
-                                onChange={(e) => setForm({ ...form, number: e.target.value })}
-                                fullWidth
-                                required
-                            />
-                        </Grid>
-                        <Grid item xs={12} sm={4}>
-                            <TextField
-                                label="Postal Code"
-                                value={form.postalCode}
-                                onChange={(e) =>
-                                    setForm({ ...form, postalCode: e.target.value })
-                                }
-                                fullWidth
-                                required
-                            />
-                        </Grid>
-                        <Grid item xs={12} sm={8}>
-                            <TextField
-                                label="City"
-                                value={form.city}
-                                onChange={(e) => setForm({ ...form, city: e.target.value })}
-                                fullWidth
-                                required
-                            />
-                        </Grid>
-                    </Grid>
+                    <Box
+                        sx={{
+                            display: "grid",
+                            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+                            gap: 2,
+                        }}
+                    >
+                        <TextField
+                            label="Name"
+                            value={form.name}
+                            onChange={(e) => setForm({ ...form, name: e.target.value })}
+                            fullWidth
+                            required
+                        />
+                        <TextField
+                            label="Email"
+                            value={form.email}
+                            onChange={(e) => setForm({ ...form, email: e.target.value })}
+                            fullWidth
+                            required
+                        />
+                        <TextField
+                            label="Street"
+                            value={form.street}
+                            onChange={(e) => setForm({ ...form, street: e.target.value })}
+                            fullWidth
+                            required
+                            sx={{ gridColumn: { sm: "1 / span 1" } }}
+                        />
+                        <TextField
+                            label="Number"
+                            value={form.number}
+                            onChange={(e) => setForm({ ...form, number: e.target.value })}
+                            fullWidth
+                            required
+                        />
+                        <TextField
+                            label="Postal Code"
+                            value={form.postalCode}
+                            onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
+                            fullWidth
+                            required
+                        />
+                        <TextField
+                            label="City"
+                            value={form.city}
+                            onChange={(e) => setForm({ ...form, city: e.target.value })}
+                            fullWidth
+                            required
+                        />
+                    </Box>
 
                     <Box display="flex" justifyContent="flex-end" mt={4}>
                         <Button
